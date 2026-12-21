@@ -1,4 +1,4 @@
-import { escapeHtml, formatBRL, formatInt } from '../core/format.js';
+import { escapeHtml, formatBRL, formatInt, ocultarValores } from '../core/format.js';
 import {
   lerPacote, PacoteError, mascaraDoc, porAnoClassificacao, lerCruzamentos, rotuloAnomes,
   classificacoes, recortePorPP,
@@ -26,7 +26,7 @@ function avisoFiltro(detalhe = '') {
   </div>`;
 }
 
-const brl = v => (typeof v === 'number' ? formatBRL(v) : '—');
+const brl = v => (typeof v === 'number' || (v === null && S.p && S.p.bruto.demo === true) ? formatBRL(v) : '—');
 const dataBR = s => {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(String(s || ''));
   return m ? `${m[3]}/${m[2]}/${m[1]}${m[4] ? ` ${m[4]}:${m[5]}` : ''}` : String(s || '');
@@ -644,6 +644,7 @@ async function abrirArquivo(file) {
   if (!/\.json$/i.test(file.name || '')) { mostrarErro('Selecione o arquivo .json do pacote de investigação.'); return; }
   try {
     S.p = lerPacote(await file.text());
+    ocultarValores(S.p.bruto.demo === true);
   } catch (e) {
     mostrarErro(e instanceof PacoteError ? e.message : 'Não foi possível ler o arquivo.');
     return;
@@ -661,6 +662,7 @@ async function abrirArquivo(file) {
 
 export function resetInvestigacao() {
   S.p = null;
+  ocultarValores(false);
   S.classif = '';
   $('inv-cab').innerHTML = '';
   $('inv-corpo').innerHTML = '';

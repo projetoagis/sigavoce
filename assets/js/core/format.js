@@ -5,8 +5,14 @@ const BRL = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 2,
 });
 
+let valoresOcultos = false;
+
+export function ocultarValores(sim) {
+  valoresOcultos = !!sim;
+}
+
 export function formatBRL(num) {
-  return BRL.format(num);
+  return valoresOcultos ? 'R$ ***' : BRL.format(num);
 }
 
 export function formatInt(n) {
@@ -42,7 +48,8 @@ export function normStr(s) {
 }
 
 export function escapeHtml(s) {
-  return String(s == null ? '' : s)
+  const t = String(s == null ? '' : s);
+  return (valoresOcultos ? t.replace(/\**\u2063[0-9/-]*/g, '***') : t)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
